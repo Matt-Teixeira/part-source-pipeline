@@ -12,13 +12,18 @@ ONLY by `build-release.sh` — never edit or commit there.
 
 ## Schedule: deliberately DORMANT
 
-**There are no cron entries for this app, on purpose** (owner decision
-2026-08-25; the previous schedule was stopped by Matt 2026-08-19, last
-`hca_sync` run 17:00 UTC that day). The app is released and verified but not
-running. Reviving a job is an owner decision, done by adding hardened entries
-to the **shared svc crontab** (`sudo crontab -u svc -e`, cadence section,
-absolute paths, `flock -n`, `-T`, direct argv, bounded `.out` file — see the
-paradigm doc). Historical cadence if revived: `hca_sync` hourly at :00;
+**No active cron entry for this app, on purpose.** The shared svc crontab
+(published copy: `/opt/run-logs/ops-dashboard/schedule/svc.crontab`) carries
+one hardened `hca_sync` line (hourly :00), **commented out** by owner decision
+2026-10-13 (~2.5 MB of logs per run; nothing on a dev server reads
+`api.hca_odata`). `inv_feed_sync` and `send_csv_sftp` have no line at all.
+Earlier history: dormant by owner decision 2026-08-25; the pre-migration
+schedule was stopped by Matt 2026-08-19, last `hca_sync` run 17:00 UTC that
+day. The app is released and verified but not running. Reviving a job is an
+owner decision: uncomment the `hca_sync` line, or add hardened entries to the
+**shared svc crontab** (`sudo crontab -u svc -e`, cadence section, absolute
+paths, `flock -n`, `-T`, direct argv, bounded `.out` file — see the paradigm
+doc). Historical cadence if revived: `hca_sync` hourly at :00;
 `inv_feed_sync` unknown (no surviving record); `send_csv_sftp` never
 scheduled. A run appearing in `util.app_run_logs` with `RELEASE_SHA` =
 `dev-tree` means someone ran a dev tree; with a real SHA, someone ran the
@@ -66,7 +71,9 @@ runs — `dev-tree` for dev, `68876cb` for the release round-trip):
 `utils/logger/log.js` is the **fleet master logger**, copied VERBATIM from
 data_acquisition (byte-identical across the fleet; with `log.test.js`, run
 `node --test utils/logger/log.test.js` in the container — the host has no
-node). Never edit it here: change the master, then re-copy. It reads only
+node). App unit tests live in `test/` (`npm test` = `node --test test/`,
+the trimStrings cleaning helper, ported from PROD 755effe); run them in the
+container too. Never edit it here: change the master, then re-copy. It reads only
 `APP_NAME`, `USER_ID` and `LOGGER_MODE`, and writes to `./utils/logger/logs`
 relative to the working dir — `/workspace/utils/logger/logs` in the container
 (fleet standard container path). The compose mount decides where that lands

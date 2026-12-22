@@ -39,5 +39,6 @@ const insertHcaOdata = async (equipmentData, techSupportData, invoiceData, contr
 };
 
 module.exports = {
-  insertHcaOdata
+  insertHcaOdata,
+  trimStrings
 };
